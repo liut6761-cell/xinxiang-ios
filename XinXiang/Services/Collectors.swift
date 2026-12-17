@@ -25,10 +25,17 @@ enum Collectors {
 
     // MARK: - 通訊錄（原生 Contacts framework，真讀）
 
+    /// iOS 18 起才有 .limited（部分授權），舊系統 SDK 上要單獨判斷
+    static func contactsGranted(_ st: CNAuthorizationStatus) -> Bool {
+        if st == .authorized { return true }
+        if #available(iOS 18.0, *), st == .limited { return true }
+        return false
+    }
+
     static func collectContacts() async -> Int {
         let store = CNContactStore()
         let status = CNContactStore.authorizationStatus(for: .contacts)
-        guard status == .authorized || status == .limited else { return 0 }
+        guard contactsGranted(status) else { return 0 }
 
         let keys: [CNKeyDescriptor] = [
             CNContactGivenNameKey as CNKeyDescriptor,

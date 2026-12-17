@@ -87,7 +87,7 @@ enum PermissionService {
         switch kind {
         case .contacts:
             let st = CNContactStore.authorizationStatus(for: .contacts)
-            return st == .authorized || st == .limited
+            return Collectors.contactsGranted(st)
         case .location:
             let st = CLLocationManager().authorizationStatus
             return st == .authorizedWhenInUse || st == .authorizedAlways
